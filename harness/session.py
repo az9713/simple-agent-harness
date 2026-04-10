@@ -163,25 +163,16 @@ class Session:
         return SpecArtifact.from_markdown(p.read_text(encoding="utf-8"))
 
     def save_eval(self, eval_: EvalArtifact) -> None:
+        """Save eval as both a markdown file and a structured event log entry."""
         self._artifact_path("eval.md").write_text(eval_.to_markdown(), encoding="utf-8")
-        self.append("artifact_saved", {"artifact": "eval.md", "sprint": eval_.sprint})
+        self.append("eval_result", eval_.model_dump())
 
     def get_eval(self) -> Optional[EvalArtifact]:
-        p = self._artifact_path("eval.md")
-        if not p.exists():
-            return None
-        # eval.md is regenerated each sprint; we parse just what harness.py needs
-        # (verdict + score) via the event log which stores the full structured data.
+        """Return the most recent eval by reading from the event log."""
         events = self.get_events("eval_result")
         if not events:
             return None
-        last = events[-1]["data"]
-        return EvalArtifact(**last)
-
-    def save_eval_structured(self, eval_: EvalArtifact) -> None:
-        """Save eval both as markdown artifact and as a structured event."""
-        self.save_eval(eval_)
-        self.append("eval_result", eval_.model_dump())
+        return EvalArtifact(**events[-1]["data"])
 
     # ------------------------------------------------------------------
     # memory.md — Evaluator-written, bounded at MEMORY_MAX_LINES lines

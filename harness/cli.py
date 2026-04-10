@@ -103,6 +103,7 @@ def cmd_resume(args: argparse.Namespace) -> None:
             print("[harness] No task found in session", file=sys.stderr)
             sys.exit(1)
         run_planner(session, work_dir=work_dir, verbose=not args.quiet)
+        spec = session.get_spec()
 
     pending = spec.pending_features() if spec else []
     print(f"[harness] {len(pending)} pending feature(s):")

@@ -318,7 +318,7 @@ def run_generator_evaluator_loop(
         eval_artifact = _parse_json_artifact(eval_text, EvalArtifact)
         # Ensure sprint number is correct
         eval_artifact.sprint = sprint_num
-        session.save_eval_structured(eval_artifact)
+        session.save_eval(eval_artifact)
 
         # Write memory entries from eval
         if eval_artifact.memory_entries:
