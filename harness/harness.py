@@ -133,9 +133,16 @@ def run_turn(
     final_text = ""
 
     for turn in range(role.max_turns):
-        # Keep rolling window: always include first message (seed), then last N-1
+        # Keep rolling window: always include first message (seed), then last N-1.
+        # Always truncate at assistant-message boundaries so we never keep a
+        # tool_result user-message whose corresponding tool_use was dropped —
+        # the API rejects tool_result blocks with no matching tool_use.
         if len(messages) > ROLLING_WINDOW:
-            messages = [messages[0]] + messages[-(ROLLING_WINDOW - 1):]
+            tail = messages[-(ROLLING_WINDOW - 1):]
+            # If truncation left a dangling user/tool_result at the start, drop it
+            if tail and tail[0].get("role") == "user":
+                tail = tail[1:]
+            messages = [messages[0]] + tail
 
         response = client.messages.create(
             model=model,
