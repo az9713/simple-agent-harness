@@ -51,9 +51,9 @@ Clears output files from the previous (failed) test run so the Generator starts 
 ```
 [harness] Starting new session
 [harness] Task: write a fizzbuzz function in fizzbuzz.py and test it with pytest
-[harness] Working directory: C:\Users\simon\Downloads\harness_engineering\test-run
+[harness] Working directory: /path/to/project/test-run
 [harness] Session ID: c91098bf
-[harness] Session directory: C:\Users\simon\.harness\sessions\c91098bf
+[harness] Session directory: ~/.harness/sessions/c91098bf
 ```
 
 The harness creates a new session directory at `~/.harness/sessions/c91098bf/`, opens `events.db`, and logs a `session_start` event containing the task string. The session ID is an 8-character UUID prefix used to resume or inspect the session later.
